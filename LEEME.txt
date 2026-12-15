@@ -1,0 +1,62 @@
+GRAND WORLD LIFE — PROYECTO ANDROID v1.2
+
+Este ZIP contiene el proyecto fuente Android Studio, NO un APK listo para instalar.
+
+CONTENIDO DEL JUEGO INCLUIDO EN app/src/main/assets/index.html
+- Pantalla de inicio y partida de supervivencia.
+- Escena 3D construida con Three.js: terreno, carretera, casas, edificios, árboles, cielo, avión y vehículo.
+- Personaje 3D, joystick y botones táctiles para correr, saltar, girar, disparar y recargar.
+- Armas evolutivas: AK47 Dragón, MP40 Cobra y Megalodón, con accesorios 3D distintivos al equiparlas, además de otras armas.
+- Tienda con monedas, niveles de evolución, trajes y emotes.
+- Ajustes de calidad gráfica, sonido, sensibilidad y distribución de controles.
+
+APLICACIÓN ANDROID
+- Actividad Android a pantalla completa e inmersiva.
+- Orientación horizontal para aprovechar el espacio de juego.
+- WebView con JavaScript, almacenamiento local, aceleración por hardware y depuración de consola.
+
+IMPORTANTE SOBRE EL MOTOR 3D
+Three.js se solicita desde un CDN por internet. La primera carga y el juego necesitan conexión.
+La APK no garantiza por sí sola que WebGL funcione en todos los teléfonos. Si el renderizador falla,
+hay que revisar el registro de consola del WebView y la compatibilidad gráfica del dispositivo.
+El modo de compatibilidad del HTML dibuja una vista 2D simplificada; no es el mundo 3D completo.
+
+CÓMO COMPILAR
+1. Descomprime el ZIP.
+2. Abre Android Studio y elige Open.
+3. Selecciona la carpeta GRAND_WORLD_LIFE_Android (contiene settings.gradle.kts).
+4. Espera Gradle Sync e instala el Android SDK 35 si Android Studio lo solicita.
+5. Conecta el teléfono con Depuración USB activada y pulsa Run para probar.
+6. Para generar un APK: Build > Build Bundle(s) / APK(s) > Build APK(s).
+
+REQUISITOS
+- Android Studio reciente.
+- Android SDK 35.
+- Conexión a internet para sincronizar Gradle y descargar Three.js al ejecutar el juego.
+
+
+CAMBIOS v1.1
+- Modelos decorativos 3D diferenciados para AK Dragón, MP40 Cobra y Megalodón.
+- Se quitó la acción duplicada del botón JUGAR para evitar que oculte el menú sin iniciar la partida.
+- Se aumentó versionCode a 2 y versionName a 1.1.
+- Se añadió aviso si el proceso gráfico WebView se cierra inesperadamente.
+
+COMPILAR APK EN LA NUBE (SIN INSTALAR ANDROID STUDIO)
+1. Sube toda la carpeta GRAND_WORLD_LIFE_Android a un repositorio nuevo de GitHub.
+2. Abre la pestaña Actions del repositorio.
+3. Selecciona “Build GRAND WORLD LIFE APK” y pulsa “Run workflow” (o espera a que termine el flujo automático al subir el código).
+4. Cuando termine correctamente, abre la ejecución y descarga el artefacto “GRAND-WORLD-LIFE-debug-apk”.
+5. Descomprime el artefacto en el teléfono e instala app-debug.apk. Android puede pedir permiso para instalar desde esa fuente.
+NOTA: es un APK debug de pruebas, no una versión firmada para publicar en Google Play.
+
+
+PASOS DESDE EL TELÉFONO PARA OBTENER EL APK
+1. Descarga y descomprime este ZIP.
+2. En GitHub crea un repositorio nuevo (puede ser privado).
+3. Sube el CONTENIDO de la carpeta GRAND_WORLD_LIFE_Android, incluidas las carpetas ocultas .github/workflows.
+4. En el repositorio abre Actions y habilita los flujos si GitHub lo solicita.
+5. Entra a “Build GRAND WORLD LIFE APK” y pulsa “Run workflow”.
+6. Espera a que el trabajo termine con marca verde. Abre esa ejecución y descarga “GRAND-WORLD-LIFE-debug-apk”.
+7. Descomprime el artefacto y toca app-debug.apk para instalarlo. Autoriza “instalar apps desconocidas” para el navegador/gestor de archivos si Android lo pide.
+
+La compilación en GitHub produce un APK de depuración para pruebas. No se ha probado aún en tu teléfono; si falla, necesitaremos el mensaje de error de GitHub Actions o una captura del teléfono.

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>GRAND WORLD LIFE — Mundo abierto 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a14;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;color:white;pointer-events:none}
+.badge{background:#101a14c9;border:1px solid #ffffff30;border-radius:10px;padding:8px 11px;font-size:12px;text-shadow:0 1px 2px #000}
+#hint{position:fixed;top:58px;left:50%;transform:translateX(-50%);color:white;background:#101a14b8;padding:7px 12px;border-radius:20px;font-size:12px;white-space:nowrap;pointer-events:none}
+#combat{position:fixed;top:94px;left:10px;color:white;background:#101a14d9;border:1px solid #ffffff40;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.6;pointer-events:none}
+#joy{position:fixed;left:22px;bottom:25px;width:132px;height:132px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff70;touch-action:none}
+#stick{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#ffffffa8;border:2px solid white}
+.btns{position:fixed;right:18px;bottom:25px;display:grid;grid-template-columns:70px 70px;gap:10px}
+button{border:1px solid #ffffff90;border-radius:18px;background:#17251dcc;color:white;font-weight:bold;font-size:12px;height:62px;touch-action:none}
+button:active{background:#527c4e}
+#start{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 72%,#587b65aa 0%,transparent 48%),linear-gradient(180deg,#071321 0%,#18394a 42%,#536b55 72%,#101b16 100%);display:flex;align-items:center;justify-content:center;color:white;text-align:center;padding:22px;overflow:auto}#start:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#d7e6e533 39%,transparent 40%),linear-gradient(180deg,transparent 55%,#050b0bcc);pointer-events:none}.panel{position:relative;z-index:1;box-shadow:0 18px 60px #0009;backdrop-filter:blur(8px)}
+.panel{max-width:340px;background:#14231dee;border:1px solid #ffffff40;border-radius:20px;padding:24px}
+.panel h1{font-size:25px;margin:0 0 10px}.panel p{line-height:1.45;font-size:14px;color:#d5e4d5}
+#go{height:48px;width:100%;background:#2e8b49;border:0;font-size:15px;margin-top:8px}#shopOpen{height:44px;width:100%;margin-top:9px;background:#a77a28;border:0}#shop{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:#03090ddd;color:white;padding:18px}#shop .panel{width:min(460px,100%);height:min(88%,760px);max-height:88%;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;touch-action:pan-y}#shopItems{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 5px 8px 0; scrollbar-width:thin; scrollbar-color:#d5ad55 #1a2925}#shopItems button{height:auto;min-height:142px;padding:9px;background:#263c38;white-space:normal;line-height:1.3;text-align:left;display:flex;flex-direction:column;gap:5px;touch-action:pan-y;overflow:hidden} .skinPreview{height:48px;border-radius:9px;border:1px solid #ffffff70;display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:inset 0 0 18px #ffffff35;background:linear-gradient(135deg,var(--c1),var(--c2));text-shadow:0 2px 4px #000}.skinName{font-weight:bold;font-size:12px}.skinDesc{font-size:10px;color:#d6e0dc}.skinAction{font-size:11px;color:#ffdf82;font-weight:bold;margin-top:auto}#shopItems button.owned{background:#72531f;border-color:#e5bd58}#shopItems button em{font-style:normal;color:#ffd66b}#shopClose{width:100%;height:44px;margin-top:10px;flex-shrink:0}
+#emoteOpen{position:fixed;right:22px;bottom:190px;width:72px;height:58px;border-radius:18px;background:#8c4fa8e8;border:1px solid #f0caff;color:white;z-index:8}
+#emotePanel{position:fixed;right:14px;bottom:255px;z-index:19;display:none;width:min(260px,calc(100% - 28px));max-height:45vh;overflow-y:auto;touch-action:pan-y;background:#101b1df2;border:1px solid #ffffff66;border-radius:16px;padding:12px;color:white}
+#emotePanel button{width:100%;height:48px;margin:4px 0;background:#51345e}
+#settings{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:#02070de8;color:#fff}
+#settings .panel{width:min(430px,100%);max-height:90%;overflow:auto;background:#14231df5;border:1px solid #ffffff55;border-radius:20px;padding:20px}
+.settingRow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;font-size:13px}.settingRow select,.settingRow input{max-width:55%;accent-color:#d9ae4d}.settingRow select{padding:9px;border-radius:9px;background:#253b34;color:#fff;border:1px solid #ffffff55}
+#settings button{width:100%;height:46px;margin-top:8px}#editControls{background:#986c26}#saveControls{background:#277d49}
+body.editingControls #joy,body.editingControls .btns,body.editingControls #emoteOpen{outline:2px dashed #ffdb62;touch-action:none;cursor:move}
+#controlTip{font-size:12px;color:#ffdf82;line-height:1.4}
+.onlineBox{margin-top:12px;padding:12px;border:1px solid #ffffff38;border-radius:14px;background:#091713aa;text-align:left}.onlineBox label{display:block;font-size:12px;color:#dbe8df;margin:8px 0 5px}.onlineBox select{width:100%;padding:10px;border-radius:9px;background:#263c38;color:white;border:1px solid #ffffff55}.rankLine{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#ffe29a}.currencyLine{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:8px}.onlineActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.onlineActions button{height:42px;font-size:11px}.onlineNote{font-size:10px!important;color:#ffdc91!important;margin:8px 0 0!important;line-height:1.35!important}
+@media(min-width:800px){#joy{width:150px;height:150px}#stick{left:47px;top:47px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top"><div class="badge">GRAND WORLD LIFE</div><div class="badge">40 JUGADORES · ISLA 3D</div></div>
+<div id="hint">Muévete con el joystick · Arrastra la pantalla para mirar</div>
+<div id="combat">VIDA: <span id="hp">100</span> · <span id="weaponName">PISTOLA</span>: <span id="ammo">18</span><br>ELIMINACIONES: <span id="kills">0</span> · MONEDAS: <span id="coinHud">500</span><br>SUPERVIVIENTES: <span id="alive">40</span></div>
+<div id="joy"><div id="stick"></div></div>
+<div class="btns">
+<button id="run">CORRER</button><button id="jump">SALTAR</button>
+<button id="left">GIRAR ◀</button><button id="right">GIRAR ▶</button>
+<button id="fire">DISPARAR</button><button id="reload">RECARGAR</button>
+<button id="outfit">CAMBIAR TRAJE</button><button id="weapon">CAMBIAR ARMA</button><button id="vehicle">SUBIR AL CARRO</button><button id="shopOpen">TIENDA</button><button id="settingsOpen">⚙ AJUSTES</button>
+</div>
+<button id="emoteOpen" type="button">😎 EMOTES</button><div id="emotePanel"><b>EMOTES DISPONIBLES</b><div id="emoteButtons"></div></div>
+<div id="start"><div class="panel"><h1>GRAND WORLD LIFE</h1><p>Salta de un avión sobre la ciudad con paracaídas, explora el mundo 3D, cambia de ropa y elige entre varias armas. Usa el joystick para moverte y arrastra la pantalla para mirar.</p><div style="font-size:12px;letter-spacing:3px;color:#c5d9d2;margin:12px 0">SUPERVIVENCIA · ISLA ABIERTA</div>
+<div class="onlineBox"><div class="rankLine"><b>🏆 RANGO: BRONCE I</b><span>Temporada 1</span></div><div class="currencyLine"><span>🪙 Monedas gratis: <b id="lobbyCoins">500</b></span><span>💎 Diamantes: <b>0</b></span></div>
+<label for="gameMode">MODO DE JUEGO</label><select id="gameMode"><option>Battle Royale</option><option>BR clasificatoria</option><option>Duelo de escuadras</option><option>Duelo de escuadras clasificatoria</option><option>Lobo solitario</option></select>
+<div class="onlineActions"><button id="rankInfo" type="button">🏅 VER RANGOS</button><button id="createRoom" type="button">＋ CREAR SALA</button></div>
+<p class="onlineNote">Rangos previstos: Bronce, Plata, Oro, Platino, Diamante, Heroico y Gran Maestro. Las monedas se ganarán jugando; los diamantes serán moneda prémium de pago. Las compras reales aún no están activas.</p></div>
+<button id="go" type="button">JUGAR · MODO SELECCIONADO</button><p style="font-size:11px">Prototipo Android en desarrollo. La primera carga del motor 3D requiere internet.</p></div></div>
+<div id="settings"><div class="panel"><h1>⚙ AJUSTES</h1>
+<div class="settingRow"><label for="graphicsQuality">Calidad gráfica</label><select id="graphicsQuality"><option value="low">Baja · más FPS</option><option value="medium" selected>Media</option><option value="high">Alta · más detalle</option></select></div>
+<div class="settingRow"><label for="lookSensitivity">Sensibilidad</label><input id="lookSensitivity" type="range" min="1" max="15" value="6"></div>
+<div class="settingRow"><label for="soundVolume">Volumen</label><input id="soundVolume" type="range" min="0" max="100" value="70"></div>
+<div class="settingRow"><label for="soundToggle">Sonido</label><input id="soundToggle" type="checkbox" checked></div>
+<p id="controlTip">Puedes mover el joystick, los botones y el icono de emotes. Luego guarda tu distribución.</p>
+<button id="editControls" type="button">MOVER CONTROLES</button><button id="saveControls" type="button">GUARDAR CONTROLES</button><button id="settingsClose" type="button">CERRAR AJUSTES</button></div></div>
+<div id="shop"><div class="panel"><h1>🏆 TIENDA ÉLITE</h1><p>🪙 Monedas gratis: <b id="coins">40000</b> · 💎 Diamantes prémium: próximamente. Armas evolutivas, trajes legendarios y emotes.</p><div id="shopItems"></div><button id="shopClose">VOLVER AL JUEGO</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="this.remove();var f=document.createElement('script');f.src='https://unpkg.com/three@0.160.0/build/three.min.js';f.onload=()=>location.reload();f.onerror=()=>{document.querySelector('.panel p').textContent='No se pudo cargar el motor 3D. Comprueba tu conexión e inténtalo otra vez.';};document.head.appendChild(f);"></script>
+<script>
+(()=>{
+const host=document.getElementById('game');
+if(!window.THREE){
+ const go=document.getElementById('go');
+ // Modo de compatibilidad: si el motor 3D externo no carga, el juego abre
+ // igualmente una versión jugable ligera en 2D en vez de quedarse bloqueado.
+ const canvas=document.createElement('canvas');canvas.id='fallbackCanvas';canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:0';host.appendChild(canvas);
+ const ctx=canvas.getContext('2d');let fw=innerWidth,fh=innerHeight,px=0,pz=0,started2=false,health2=100,ammo2=30,kills2=0,weapon2=0,lookSensitivity2=.006,move2={x:0,y:0};
+ const resize2=()=>{fw=innerWidth;fh=innerHeight;canvas.width=Math.floor(fw*(devicePixelRatio||1));canvas.height=Math.floor(fh*(devicePixelRatio||1));ctx.setTransform(devicePixelRatio||1,0,0,devicePixelRatio||1,0,0);};resize2();addEventListener('resize',resize2);
+ const weapons2=['PISTOLA','AK47 DRAGÓN','MP40 COBRA','MEGALODÓN'];
+ function draw2(){ctx.clearRect(0,0,fw,fh);const sky=ctx.createLinearGradient(0,0,0,fh);sky.addColorStop(0,'#17364d');sky.addColorStop(.55,'#91b6a0');sky.addColorStop(1,'#263c2d');ctx.fillStyle=sky;ctx.fillRect(0,0,fw,fh);
+ ctx.fillStyle='#456d45';for(let i=0;i<10;i++){let x=(i*137-px*.25+fw*3)% (fw+180)-90;ctx.beginPath();ctx.arc(x,fh*.58,50+(i%3)*22,Math.PI,Math.PI*2);ctx.fill();}
+ ctx.fillStyle='#343a3b';ctx.beginPath();ctx.moveTo(fw*.36,fh);ctx.lineTo(fw*.46,fh*.58);ctx.lineTo(fw*.54,fh*.58);ctx.lineTo(fw*.66,fh);ctx.fill();ctx.strokeStyle='#e8d9a2';ctx.setLineDash([24,20]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fw*.5,fh*.61);ctx.lineTo(fw*.5,fh);ctx.stroke();ctx.setLineDash([]);
+ // silueta táctica del personaje y rifle decorado
+ ctx.fillStyle='#1c2829';ctx.fillRect(fw*.465,fh*.59,fw*.07,fh*.19);ctx.fillStyle='#c38b68';ctx.beginPath();ctx.arc(fw*.5,fh*.55,fh*.035,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b48a32';ctx.fillRect(fw*.45,fh*.64,fw*.1,fh*.025);
+ ctx.save();ctx.translate(fw*.55,fh*.68);ctx.rotate(-.12);ctx.fillStyle=weapon2===2?'#26b88a':weapon2===1?'#b64a27':'#252b2e';ctx.fillRect(0,0,fw*.16,9);ctx.fillStyle='#e5b94d';for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(fw*.035+i*fw*.022,-1);ctx.lineTo(fw*.045+i*fw*.022,-12);ctx.lineTo(fw*.055+i*fw*.022,-1);ctx.fill();}ctx.restore();
+ if(started2){ctx.fillStyle='#ffffff';ctx.font='bold 14px Arial';ctx.fillText('ZONA DE ENTRENAMIENTO · '+Math.round(px)+' m',14,fh-18);}
+ requestAnimationFrame(draw2);}
+ draw2();
+ const settings2=document.getElementById('settings');document.getElementById('settingsOpen').addEventListener('click',()=>settings2.style.display='flex');document.getElementById('settingsClose').addEventListener('click',()=>settings2.style.display='none');
+ document.getElementById('lookSensitivity').addEventListener('input',e=>lookSensitivity2=Number(e.target.value)*.001);
+ document.getElementById('graphicsQuality').addEventListener('change',e=>{document.getElementById('hint').textContent='Calidad seleccionada: '+e.target.selectedOptions[0].text;});
+ document.getElementById('lookSensitivity').addEventListener('input',e=>{lookSensitivity2=Number(e.target.value)*.001;document.getElementById('hint').textContent='Sensibilidad: '+e.target.value;});
+document.getElementById('soundVolume').addEventListener('input',()=>{});document.getElementById('soundToggle').addEventListener('change',()=>{});
+ document.getElementById('editControls').addEventListener('click',()=>{document.body.classList.toggle('editingControls');document.getElementById('controlTip').textContent='Mantén pulsado y arrastra los controles; después toca GUARDAR CONTROLES.';});
+ document.getElementById('saveControls').addEventListener('click',()=>{try{localStorage.setItem('gwl_controls_fallback','saved');}catch(e){}document.getElementById('controlTip').textContent='Controles guardados en este dispositivo.';});
+ document.getElementById('go').addEventListener('click',()=>{started2=true;document.getElementById('start').style.display='none';document.getElementById('hint').textContent='Modo compatible activado. ¡Explora la isla!';});
+ document.getElementById('joy').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();move2.x=(e.clientX-r.left-r.width/2)/(r.width/2);move2.y=(e.clientY-r.top-r.height/2)/(r.height/2);e.currentTarget.setPointerCapture(e.pointerId);});document.getElementById('joy').addEventListener('pointermove',e=>{if(e.buttons){const r=e.currentTarget.getBoundingClientRect();move2.x=(e.clientX-r.left-r.width/2)/(r.width/2);move2.y=(e.clientY-r.top-r.height/2)/(r.height/2);}});['pointerup','pointercancel'].forEach(ev=>document.getElementById('joy').addEventListener(ev,()=>move2={x:0,y:0}));
+ setInterval(()=>{if(started2){px+=move2.x*2; pz+=move2.y*2;document.getElementById('hint').textContent='Explorando · '+Math.round(Math.hypot(px,pz))+' m';}},40);
+ document.getElementById('weapon').addEventListener('click',()=>{weapon2=(weapon2+1)%weapons2.length;document.getElementById('weaponName').textContent=weapons2[weapon2];document.getElementById('hint').textContent='Arma seleccionada: '+weapons2[weapon2];});
+ document.getElementById('fire').addEventListener('click',()=>{if(started2&&ammo2>0){ammo2--;if(ammo2===0)ammo2=30;document.getElementById('ammo').textContent=ammo2;}});document.getElementById('reload').addEventListener('click',()=>{ammo2=30;document.getElementById('ammo').textContent=ammo2;});
+ document.getElementById('outfit').addEventListener('click',()=>{document.getElementById('hint').textContent='Traje táctico cambiado.';});document.getElementById('jump').addEventListener('click',()=>{document.getElementById('hint').textContent='¡Salto!';});document.getElementById('run').addEventListener('click',()=>{px+=5;});
+ document.getElementById('shopOpen').addEventListener('click',()=>{document.getElementById('shop').style.display='flex';document.getElementById('shopItems').innerHTML='<button>🐉 AK47 DRAGÓN ÍGNEO<br>Arma evolutiva · diseño de escamas y fuego</button><button>🐍 MP40 COBRA<br>Subfusil evolutivo · patrón de serpiente</button><button>🦈 MEGALODÓN<br>Arma evolutiva · estilo tiburón abisal</button><button>👑 TRAJES LEGENDARIOS<br>Armaduras tácticas con emblemas y detalles</button>';});document.getElementById('shopClose').addEventListener('click',()=>document.getElementById('shop').style.display='none');
+ document.getElementById('emoteOpen').addEventListener('click',()=>{const ep=document.getElementById('emotePanel');ep.style.display=ep.style.display==='block'?'none':'block';document.getElementById('emoteButtons').innerHTML='<button>BAILE DE VICTORIA</button><button>AURA DEL DRAGÓN</button><button>SALUDO ÉLITE</button>';});
+ // Permite mover los controles táctiles también en modo compatible.
+ ['joy','.btns','#emoteOpen'].forEach(sel=>{const el=document.querySelector(sel);let drag=null;el.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('editingControls'))return;const r=el.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};el.setPointerCapture(e.pointerId);});el.addEventListener('pointermove',e=>{if(!drag)return;el.style.left=Math.max(0,e.clientX-drag.x)+'px';el.style.top=Math.max(0,e.clientY-drag.y)+'px';el.style.right='auto';el.style.bottom='auto';});['pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>drag=null));});
+ return;
+}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ac7df);scene.fog=new THREE.Fog(0x9ac7df,130,430);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);}catch(err){const panel=document.querySelector('.panel');panel.innerHTML='<h1>No se pudo iniciar el 3D</h1><p>Este navegador no pudo activar WebGL. Abre el juego en Google Chrome y comprueba que la aceleración gráfica esté disponible.</p><button id="retry">RECARGAR</button>';document.getElementById('start').style.display='flex';document.getElementById('retry').onclick=()=>location.reload();return;}
+scene.add(new THREE.HemisphereLight(0xd9efff,0x536342,1.15));
+const sun=new THREE.DirectionalLight(0xfff0d6,1.25);sun.position.set(-35,65,30);sun.castShadow=true;sun.shadow.mapSize.set(512,512);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-0.0005;scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x638b4d),dirt=mat(0x353a3d),bark=mat(0x62432b),leaf=mat(0x28613a),leaf2=mat(0x397b42),wall=mat(0xc2ad83),roof=mat(0x78473a),glass=mat(0x77b5c9),dark=mat(0x28343a);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(1000,13),dirt);road.rotation.x=-Math.PI/2;road.position.set(0,.025,-24);scene.add(road);
+for(let x=-495;x<500;x+=12){const dash=new THREE.Mesh(new THREE.PlaneGeometry(5,.18),mat(0xe6d6a0));dash.rotation.x=-Math.PI/2;dash.position.set(x,.04,-24);scene.add(dash);}
+// Aceras, bordillos y pasos peatonales para que la carretera parezca una calle real.
+const sidewalkMat=mat(0xaaa99f),curbMat=mat(0x777b7b),lineMat=mat(0xe8e4d2);
+for(const side of [-1,1]){
+ const sidewalk=new THREE.Mesh(new THREE.BoxGeometry(1000,0.22,2.6),sidewalkMat);
+ sidewalk.position.set(0,.12,-24+side*8.1);scene.add(sidewalk);
+ const curb=new THREE.Mesh(new THREE.BoxGeometry(1000,.32,.28),curbMat);
+ curb.position.set(0,.19,-24+side*6.65);scene.add(curb);
+}
+for(let x=-8;x<=8;x+=2.2){const stripe=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.42),lineMat);stripe.rotation.x=-Math.PI/2;stripe.position.set(x,.055,-24);scene.add(stripe);}
+// Farolas con luz cálida y postes sencillos, espaciadas para cuidar el rendimiento.
+const lampMat=mat(0x30363a),bulbMat=new THREE.MeshBasicMaterial({color:0xffe4a1});
+for(let x=-475;x<=475;x+=38){for(const side of [-1,1]){
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.10,.14,6.5,6),lampMat);pole.position.set(x,3.25,-24+side*10.5);scene.add(pole);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.12),lampMat);arm.position.set(x+.65,6.35,-24+side*10.5);scene.add(arm);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.22,7,6),bulbMat);bulb.position.set(x+1.25,6.2,-24+side*10.5);scene.add(bulb);
+}}
+function tree(x,z,s=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35*s,.48*s,3*s,7),bark);trunk.position.y=1.5*s;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry((2.15-i*.3)*s,3.1*s,7),i===1?leaf2:leaf);crown.position.y=(3+i*1.25)*s;crown.castShadow=true;g.add(crown);}g.position.set(x,0,z);scene.add(g);}
+function house(x,z,rot=0){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(10,5.5,8),wall);body.position.y=2.75;body.castShadow=true;body.receiveShadow=true;g.add(body);
+const r=new THREE.Mesh(new THREE.ConeGeometry(7.1,3.4,4),roof);r.rotation.y=Math.PI/4;r.position.y=7.15;r.scale.set(1,.72,.78);r.castShadow=true;g.add(r);
+const door=new THREE.Mesh(new THREE.BoxGeometry(1.5,3,.16),bark);door.position.set(0,1.5,4.08);g.add(door);
+for(const wx of [-3,3]){const w=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.5,.18),glass);w.position.set(wx,3.3,4.12);g.add(w);}
+g.rotation.y=rot;g.position.set(x,0,z);scene.add(g);}
+house(-25,-45,.15);house(28,-63,-.25);house(55,15,.7);house(-65,35,-.4);house(4,65,.1);
+// Pequeño distrito urbano de edificios bajos para dar sensación de ciudad abierta.
+const cityWall=[mat(0xb8b7ad),mat(0x9babb2),mat(0xc5a985),mat(0x8e9995)];
+const cityGlass=mat(0x426b7b,.35);
+for(let row=0;row<3;row++){for(let col=0;col<4;col++){
+ const x=78+col*17,z=-62+row*18;
+ const h=8+((row*7+col*5)%4)*3;
+ const b=new THREE.Group();
+ const shell=new THREE.Mesh(new THREE.BoxGeometry(12,h,12),cityWall[(row+col)%cityWall.length]);shell.position.y=h/2;b.add(shell);
+ const roofUnit=new THREE.Mesh(new THREE.BoxGeometry(4,1.2,4),dark);roofUnit.position.set(-2,h+.6,-1);b.add(roofUnit);
+ for(let y=2.4;y<h-1;y+=2.6){for(let side of [-1,1]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.25,.12),cityGlass);win.position.set(side*3.2,y,6.08);b.add(win);}}
+ b.position.set(x,0,z);scene.add(b);
+}}
+for(let i=0;i<95;i++){let x=(Math.random()-.5)*900,z=(Math.random()-.5)*900;if(Math.abs(z+24)<12)continue;if(Math.abs(x)<14&&Math.abs(z)<18)continue;tree(x,z,.65+Math.random()*.65);}
+// Nubes volumétricas ligeras que se desplazan lentamente en el cielo.
+const clouds=[];const cloudMat=new THREE.MeshStandardMaterial({color:0xf4f6f3,roughness:1});
+for(let i=0;i<7;i++){
+ const cloud=new THREE.Group();
+ for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(2.8+Math.random()*1.5,8,6),cloudMat);puff.scale.y=.48;puff.position.set((j-1.5)*2.4,Math.random()*.7,Math.random()*.8);cloud.add(puff);}
+ cloud.position.set((Math.random()-.5)*250,48+Math.random()*20,(Math.random()-.5)*240);scene.add(cloud);clouds.push(cloud);
+}
+const player=new THREE.Group();
+// Personaje con silueta por capas: torso, chaleco, cuello, rostro, orejas y equipo táctico.
+const skinMat=mat(0xb97855),hairMat=mat(0x211b18),shirtMat=mat(0x354b3b),pantsMat=mat(0x303943),bootMat=mat(0x171b1d),gearMat=mat(0x252d2b),strapMat=mat(0xaaa184);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.57,1.05,5,10),shirtMat);body.position.y=1.55;body.castShadow=true;player.add(body);
+const vest=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.12,.48),gearMat);vest.position.set(0,1.62,.12);vest.castShadow=true;player.add(vest);
+for(const x of [-.34,.34]){const pouch=new THREE.Mesh(new THREE.BoxGeometry(.25,.32,.22),mat(0x41483d));pouch.position.set(x,1.35,.39);player.add(pouch);}
+const belt=new THREE.Mesh(new THREE.BoxGeometry(1.05,.14,.55),mat(0x171b19));belt.position.y=.98;player.add(belt);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.19,.22,.3,10),skinMat);neck.position.y=2.3;player.add(neck);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12),skinMat);head.position.y=2.72;head.scale.set(.92,1.12,.9);head.castShadow=true;player.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.405,12,8,0,Math.PI*2,0,Math.PI*.52),hairMat);hair.position.y=2.86;player.add(hair);
+for(const x of [-.39,.39]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.105,8,6),skinMat);ear.position.set(x,2.7,0);player.add(ear);}
+const eyeMat=new THREE.MeshBasicMaterial({color:0x171717});for(const x of [-.14,.14]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),eyeMat);eye.position.set(x,2.76,.35);player.add(eye);}
+const pack=new THREE.Mesh(new THREE.BoxGeometry(.78,1.02,.38),mat(0x354b36));pack.position.set(0,1.63,-.48);player.add(pack);
+const outfitColors=[0x354b3b,0x263d63,0x6d4932,0x8b8d83,0x202326];let outfitIndex=0;
+const armMat=shirtMat,legMat=pantsMat,limbs=[];
+for(const side of [-1,1]){
+ const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.72,4,8),armMat);arm.position.set(side*.72,1.65,0);arm.rotation.z=side*-.13;arm.castShadow=true;player.add(arm);limbs.push({mesh:arm,side,kind:'arm'});
+ const glove=new THREE.Mesh(new THREE.SphereGeometry(.19,8,6),gearMat);glove.position.set(side*.76,1.05,.12);player.add(glove);
+ const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.72,4,8),legMat);leg.position.set(side*.29,.48,0);leg.castShadow=true;player.add(leg);limbs.push({mesh:leg,side,kind:'leg'});
+ const boot=new THREE.Mesh(new THREE.BoxGeometry(.38,.24,.58),bootMat);boot.position.set(side*.29,.13,.12);player.add(boot);
+}
+// Arma modular: se cambia su aspecto, cargador, daño y cadencia desde el botón.
+const gun=new THREE.Group();const rifleBody=new THREE.Mesh(new THREE.BoxGeometry(.24,.25,1.25),dark);gun.add(rifleBody);
+const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.75,8),dark);barrel.rotation.x=Math.PI/2;barrel.position.z=.92;gun.add(barrel);
+const stock=new THREE.Mesh(new THREE.BoxGeometry(.2,.22,.42),mat(0x59402b));stock.position.z=-.78;gun.add(stock);
+const magazine=new THREE.Mesh(new THREE.BoxGeometry(.16,.42,.24),mat(0x25292b));magazine.position.set(0,-.29,.12);gun.add(magazine);
+const sight=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.22),mat(0x171a1c));sight.position.set(0,.18,.12);gun.add(sight);
+// Relieves decorativos para dar volumen a las armas evolutivas.
+const evoSpines=[];for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.085,.24,5),mat(0xd7a63d,.38));spike.rotation.x=Math.PI/2;spike.position.set(0,.19,.38+i*.17);gun.add(spike);evoSpines.push(spike);}const muzzleRing=new THREE.Mesh(new THREE.TorusGeometry(.09,.025,6,12),mat(0xc7d6d8,.3));muzzleRing.rotation.x=Math.PI/2;muzzleRing.position.z=1.27;gun.add(muzzleRing);
+// Accesorios 3D originales para que cada evolutiva tenga una silueta propia.
+const evoModel=new THREE.Group();gun.add(evoModel);
+function clearEvoModel(){while(evoModel.children.length){const o=evoModel.children.pop();o.traverse?.(n=>{if(n.geometry)n.geometry.dispose();});}}
+function buildEvoModel(id,color){clearEvoModel();const glow=new THREE.MeshStandardMaterial({color,metalness:.55,roughness:.28,emissive:color,emissiveIntensity:.22});const darkMetal=new THREE.MeshStandardMaterial({color:0x202a32,metalness:.75,roughness:.3});
+ const add=(geo,material,pos,rot)=>{const m=new THREE.Mesh(geo,material);m.position.set(...pos);if(rot)m.rotation.set(...rot);m.castShadow=true;evoModel.add(m);return m;};
+ if(id==='evo_dragon'){for(let i=0;i<6;i++){const z=-.35+i*.23;add(new THREE.ConeGeometry(.13,.38,5),glow,[0,.31,z],[Math.PI/2,0,0]);}add(new THREE.ConeGeometry(.2,.42,5),glow,[0,.12,-.68],[Math.PI,0,0]);add(new THREE.TorusGeometry(.17,.035,6,14),glow,[0,.02,1.22],[Math.PI/2,0,0]);add(new THREE.BoxGeometry(.34,.08,.42),darkMetal,[0,-.24,-.02]);}
+ else if(id==='evo_cobra'){const hood=add(new THREE.SphereGeometry(.34,10,8),glow,[0,.27,.15],[0,0,0]);hood.scale.set(1.15,.72,.48);add(new THREE.ConeGeometry(.18,.42,6),glow,[0,.1,.62],[Math.PI/2,0,0]);for(const side of [-1,1]){add(new THREE.ConeGeometry(.07,.23,5),glow,[side*.2,.28,.3],[0,0,side*.35]);add(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0xffe45c}),[side*.18,.3,.4]);}add(new THREE.TorusGeometry(.18,.035,6,14),glow,[0,0,1.22],[Math.PI/2,0,0]);}
+ else if(id==='evo_megalodon'){const fin=add(new THREE.ConeGeometry(.23,.58,4),glow,[0,.34,-.12],[0,0,0]);fin.scale.set(1,.8,.7);add(new THREE.ConeGeometry(.14,.38,4),glow,[0,-.22,.2],[Math.PI,0,0]);for(let i=0;i<5;i++)add(new THREE.ConeGeometry(.035,.12,4),new THREE.MeshStandardMaterial({color:0xe9f5ff,roughness:.4}),[-.12+i*.06,-.13,.64],[Math.PI,0,0]);add(new THREE.TorusGeometry(.18,.035,6,14),glow,[0,0,1.22],[Math.PI/2,0,0]);}
+ else{for(let i=0;i<4;i++)add(new THREE.BoxGeometry(.08,.08,.2),glow,[0,.22,-.25+i*.18]);}
+}
+gun.position.set(.48,1.8,.9);player.add(gun);scene.add(player);
+const weapons=[{name:'PISTOLA',ammo:18,damage:35,rate:330,scale:1},{name:'SUBFUSIL',ammo:30,damage:25,rate:115,scale:1.05},{name:'FUSIL',ammo:30,damage:50,rate:220,scale:1.18},{name:'ESCOPETA',ammo:8,damage:100,rate:650,scale:1.15},{name:'FRANCOTIRADOR',ammo:5,damage:100,rate:900,scale:1.35}];let weaponIndex=0,lookSensitivity=.006;
+function applyWeapon(){const w=weapons[weaponIndex];gun.scale.setScalar(w.scale);document.getElementById('weaponName').textContent=w.name;ammo=w.ammo;hud();document.getElementById('hint').textContent='Arma equipada: '+w.name;}
+
+// Avión de transporte que sobrevuela la isla durante el salto inicial.
+const plane=new THREE.Group();const planeBody=new THREE.Mesh(new THREE.CylinderGeometry(.72,.95,11,10),mat(0xd7d9d6));planeBody.rotation.x=Math.PI/2;plane.add(planeBody);
+const nose=new THREE.Mesh(new THREE.ConeGeometry(.72,2.4,10),mat(0xbfc5c5));nose.rotation.x=-Math.PI/2;nose.position.z=6.5;plane.add(nose);
+const wing=new THREE.Mesh(new THREE.BoxGeometry(17,.22,2.4),mat(0x9ba6aa));wing.position.y=.15;plane.add(wing);
+const tailWing=new THREE.Mesh(new THREE.BoxGeometry(6,.16,1.2),mat(0x9ba6aa));tailWing.position.set(0,.1,-4.7);plane.add(tailWing);
+const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2.1,1.7),mat(0x8d999d));fin.position.set(0,1,-4.8);plane.add(fin);
+for(const x of [-7.2,7.2]){const engine=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,1.8,8),dark);engine.rotation.z=Math.PI/2;engine.position.set(x,-.35,.15);plane.add(engine);}
+plane.position.set(0,38,-28);plane.rotation.y=Math.PI;plane.visible=false;scene.add(plane);
+let planeActive=false,dropTimer=0;
+// Vehículo 3D ligero que se puede conducir.
+const car=new THREE.Group();
+const carBody=new THREE.Mesh(new THREE.BoxGeometry(3.2,.85,5.2),mat(0xc52e25));carBody.position.y=.95;car.add(carBody);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.45,1.05,2.55),mat(0x4d8190));cabin.position.set(0,1.82,-.25);car.add(cabin);
+const hood=new THREE.Mesh(new THREE.BoxGeometry(2.9,.22,1.2),mat(0x9e211c));hood.position.set(0,1.45,1.75);car.add(hood);
+const wheelMat=mat(0x202326),carWheels=[];
+for(const x of [-1.62,1.62])for(const z of [-1.65,1.65]){
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.32,12),wheelMat);
+ wheel.rotation.z=Math.PI/2;wheel.position.set(x,.58,z);car.add(wheel);carWheels.push(wheel);
+}
+// Parrilla, parachoques, espejos, faros delanteros y luces traseras.
+const chrome=mat(0x9da5a8,.35),lampGlow=new THREE.MeshBasicMaterial({color:0xfff0bd}),tailGlow=new THREE.MeshBasicMaterial({color:0xe52c20});
+const grille=new THREE.Mesh(new THREE.BoxGeometry(1.15,.32,.10),chrome);grille.position.set(0,.92,2.62);car.add(grille);
+const bumper=new THREE.Mesh(new THREE.BoxGeometry(3.25,.18,.18),chrome);bumper.position.set(0,.55,2.68);car.add(bumper);
+for(const x of [-1.05,1.05]){const headlight=new THREE.Mesh(new THREE.BoxGeometry(.48,.28,.12),lampGlow);headlight.position.set(x,1.08,2.66);car.add(headlight);const rear=new THREE.Mesh(new THREE.BoxGeometry(.42,.3,.1),tailGlow);rear.position.set(x,1.05,-2.66);car.add(rear);}
+for(const x of [-1.45,1.45]){const mirror=new THREE.Mesh(new THREE.BoxGeometry(.32,.18,.32),dark);mirror.position.set(x,1.75,.7);car.add(mirror);}
+
+car.position.set(8,0,5);scene.add(car);
+
+// Ampliación moderada del mapa, optimizada para teléfonos.
+const hillMat=mat(0x657b50),rockMat=mat(0x77766e),treeMat=mat(0x285b35),trunkMat=mat(0x63442a);
+for(let i=0;i<8;i++){
+ const hill=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),hillMat);
+ const k=13+Math.random()*12;
+ hill.scale.set(k,k*.42,k*1.15);
+ hill.position.set((Math.random()-.5)*900,k*.12,(Math.random()-.5)*900);
+ scene.add(hill);
+}
+for(let i=0;i<18;i++){
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.9,0),rockMat);
+ const k=.8+Math.random()*1.8;
+ rock.scale.set(k,k*.7,k*1.1);
+ rock.position.set((Math.random()-.5)*950,k*.35,(Math.random()-.5)*950);
+ scene.add(rock);
+}
+for(let i=0;i<42;i++){
+ const x=(Math.random()-.5)*950,z=(Math.random()-.5)*950;
+ if(Math.abs(x)<24 || Math.abs(z)<20)continue;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.28,2,5),trunkMat);
+ trunk.position.set(x,1,z);scene.add(trunk);
+ const crown=new THREE.Mesh(new THREE.ConeGeometry(2.4,6,6),treeMat);
+ crown.position.set(x,4.8,z);scene.add(crown);
+}
+
+let driving=false;
+
+// Efectos de sonido generados en el navegador (no necesitan archivos externos).
+let audioCtx=null, masterGain=null, soundEnabled=true, soundLevel=.7, engineOsc=null, engineGain=null, ambienceOsc=null, ambienceGain=null;
+function audioOn(){
+ if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();masterGain=audioCtx.createGain();masterGain.gain.value=soundLevel;masterGain.connect(audioCtx.destination);}
+ if(soundEnabled&&audioCtx.state==='suspended') audioCtx.resume();if(!ambienceOsc){ambienceOsc=audioCtx.createOscillator();ambienceGain=audioCtx.createGain();const f=audioCtx.createBiquadFilter();ambienceOsc.type='sine';ambienceOsc.frequency.value=54;f.type='lowpass';f.frequency.value=95;ambienceGain.gain.value=.012;ambienceOsc.connect(f);f.connect(ambienceGain);ambienceGain.connect(masterGain);ambienceOsc.start();}
+}
+function tone(freq,duration,type='sine',volume=.08,endFreq=null){
+ if(!audioCtx)return;
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
+ o.type=type;o.frequency.setValueAtTime(freq,t);
+ if(endFreq)o.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),t+duration);
+ g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);
+ o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+duration);
+}
+function noise(duration=.12,volume=.12,filterFreq=1300){
+ if(!audioCtx)return;
+ const n=Math.floor(audioCtx.sampleRate*duration),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),data=buf.getChannelData(0);
+ for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);
+ const src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
+ src.buffer=buf;f.type='lowpass';f.frequency.value=filterFreq;g.gain.value=volume;
+ src.connect(f);f.connect(g);g.connect(masterGain);src.start();
+}
+function sfx(name){
+ audioOn();
+ if(name==='shot'){noise(.10,.22,1800);tone(95,.09,'triangle',.12,42);}
+ if(name==='reload'){tone(520,.07,'square',.045,380);setTimeout(()=>tone(720,.09,'square',.05,540),130);setTimeout(()=>noise(.07,.07,900),240);}
+ if(name==='jump'){tone(240,.18,'sine',.07,520);}
+ if(name==='outfit'){tone(520,.10,'sine',.06,780);setTimeout(()=>tone(780,.12,'sine',.06,1040),90);}
+ if(name==='enter'){tone(180,.18,'triangle',.08,360);}
+ if(name==='exit'){tone(360,.14,'triangle',.07,170);}
+ if(name==='empty'){tone(170,.07,'square',.045,120);}
+}
+function engineStart(){
+ audioOn();if(engineOsc)return;
+ engineOsc=audioCtx.createOscillator();engineGain=audioCtx.createGain();
+ engineOsc.type='sawtooth';engineOsc.frequency.value=68;engineGain.gain.value=.035;
+ const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=230;
+ engineOsc.connect(filter);filter.connect(engineGain);engineGain.connect(masterGain);engineOsc.start();
+}
+function engineStop(){if(engineOsc){engineGain.gain.setTargetAtTime(.0001,audioCtx.currentTime,.08);engineOsc.stop(audioCtx.currentTime+.35);engineOsc=null;engineGain=null;}}
+
+document.getElementById('outfit').addEventListener('pointerdown',()=>{
+ sfx('outfit');
+ outfitIndex=(outfitIndex+1)%outfitColors.length;
+ body.material.color.setHex(outfitColors[outfitIndex]);
+ armMat.color.setHex(outfitColors[outfitIndex]);
+ vest.material.color.setHex(outfitIndex===3?0x565b55:outfitIndex===4?0x111719:0x252d2b);
+ legMat.color.setHex(outfitIndex===2?0x57402d:outfitColors[outfitIndex]);
+ document.getElementById('hint').textContent='Traje cambiado: '+(outfitIndex+1)+' de 4';
+});
+document.getElementById('weapon').addEventListener('pointerdown',()=>{if(!started)return;weaponIndex=(weaponIndex+1)%weapons.length;applyWeapon();});
+document.getElementById('vehicle').addEventListener('pointerdown',()=>{
+ if(!started)return;
+ if(!driving && player.position.distanceTo(car.position)<9){
+  driving=true;sfx('enter');engineStart();player.visible=false;document.getElementById('vehicle').textContent='BAJAR DEL CARRO';
+  document.getElementById('hint').textContent='¡Conduciendo! Usa el joystick para manejar.';
+ }else if(driving){
+  driving=false;sfx('exit');engineStop();player.visible=true;player.position.copy(car.position);player.position.x+=3;
+  document.getElementById('vehicle').textContent='SUBIR AL CARRO';
+  document.getElementById('hint').textContent='Has bajado del carro.';
+ }else{
+  document.getElementById('hint').textContent='Acércate al carro rojo para subir.';
+ }
+});
+
+// Enemigos sencillos de práctica, creados con las mismas figuras 3D del juego base.
+const enemies=[];
+for(let i=0;i<39;i++){
+ const enemy=new THREE.Group();
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.58,1.05,3,6),mat(0xa8322b));torso.position.y=1.35;enemy.add(torso);
+ const face=new THREE.Mesh(new THREE.SphereGeometry(.38,10,8),mat(0xd2a17d));face.position.y=2.48;enemy.add(face);
+ const enemyMark=new THREE.Mesh(new THREE.BoxGeometry(.9,.09,.09),mat(0x3ad36a));enemyMark.position.y=3.05;enemy.add(enemyMark);enemy.userData.mark=enemyMark;
+ const angle=(i/39)*Math.PI*2;const radius=38+(i%7)*17;enemy.position.set(Math.cos(angle)*radius,0,Math.sin(angle)*radius);
+ enemy.userData.hp=100;enemy.scale.setScalar(.82+(i%4)*.07);scene.add(enemy);enemies.push(enemy);
+}
+let health=100,ammo=18,kills=0,lastShot=0,coins=40000;
+function hud(){document.getElementById('hp').textContent=health;document.getElementById('ammo').textContent=ammo;document.getElementById('kills').textContent=kills;document.getElementById('coinHud').textContent=coins;document.getElementById('coins').textContent=coins;document.getElementById('alive').textContent=Math.max(1,40-kills);}
+const shopGoods=[
+ {id:'evo_dragon',name:'🔥 AK DRAGÓN ÍGNEO',desc:'Rifle evolutivo · daño y apariencia mejoran por nivel',cost:420,type:'evo',damage:58,rate:205,ammo:32,level:1,max:5},
+ {id:'evo_neon',name:'⚡ MP40 PULSO NEÓN',desc:'Subfusil evolutivo · disparo rápido',cost:380,type:'evo',damage:29,rate:95,ammo:36,level:1,max:5},
+ {id:'evo_cobra',name:'🐍 MP40 COBRA REAL',desc:'Subfusil evolutivo con escamas verdes, capucha de cobra y brillo venenoso',cost:470,type:'evo',damage:34,rate:88,ammo:40,level:1,max:5,color:0x38c58a},
+ {id:'evo_megalodon',name:'🦈 MEGALODÓN ABISAL',desc:'Arma evolutiva de estilo tiburón con energía azul oceánica',cost:540,type:'evo',damage:92,rate:480,ammo:10,level:1,max:5,color:0x43c8e8},
+ {id:'evo_frost',name:'❄️ AWM ESCARCHA',desc:'Francotirador evolutivo · gran daño',cost:460,type:'evo',damage:125,rate:850,ammo:6,level:1,max:5,color:0x8deaff},
+ {id:'evo_tiger',name:'🐯 SCAR TIGRE DORADO',desc:'Rifle evolutivo · brillo dorado por nivel',cost:520,type:'evo',damage:62,rate:190,ammo:34,level:1,max:5,color:0xffb52e},
+ {id:'evo_void',name:'🌌 M4 ABISMO',desc:'Rifle evolutivo · energía violeta',cost:560,type:'evo',damage:55,rate:175,ammo:36,level:1,max:5,color:0x9b70ff},
+ {id:'evo_thunder',name:'⚡ VECTOR TRUENO',desc:'Subfusil evolutivo · descarga eléctrica',cost:490,type:'evo',damage:32,rate:82,ammo:40,level:1,max:5,color:0x4deaff},
+ {id:'suit_phantom',name:'👑 TRAJE FANTASMA REAL',desc:'Armadura oscura con detalles dorados',cost:300,type:'outfit',value:0x29213e},
+ {id:'suit_cyber',name:'🤖 TRAJE CIBERNÉTICO',desc:'Estilo futurista azul eléctrico',cost:320,type:'outfit',value:0x176c91},
+ {id:'suit_flame',name:'🐉 TRAJE GUARDIÁN DE FUEGO',desc:'Uniforme rojo legendario',cost:350,type:'outfit',value:0x8c2920},
+ {id:'suit_gold',name:'✨ TRAJE SOBERANO DORADO',desc:'Apariencia exclusiva dorada',cost:500,type:'outfit',value:0x9b7625},
+ {id:'suit_ice',name:'🧊 TRAJE REY GLACIAL',desc:'Armadura azul hielo con detalles plateados',cost:560,type:'outfit',value:0x65b9d8},
+ {id:'suit_shadow',name:'🌑 TRAJE SOMBRA NOCTURNA',desc:'Traje negro de operaciones especiales',cost:600,type:'outfit',value:0x171b29},
+ {id:'suit_jungle',name:'🌿 TRAJE DEPREDADOR',desc:'Camuflaje de selva',cost:440,type:'outfit',value:0x42643a},
+ {id:'emote_dance',name:'🕺 BAILE DE VICTORIA',desc:'Celebra con un baile',cost:120,type:'emote'},
+ {id:'emote_heart',name:'💖 CORAZÓN',desc:'Haz un gesto de corazón',cost:90,type:'emote'},
+ {id:'emote_robot',name:'🤖 BAILE ROBÓTICO',desc:'Muévete como un robot',cost:160,type:'emote'},
+ {id:'emote_salute',name:'🫡 SALUDO ÉLITE',desc:'Saluda como un comandante',cost:100,type:'emote'},
+ {id:'emote_dragon',name:'🐉 AURA DEL DRAGÓN',desc:'Emote evolutivo: pose con energía de fuego',cost:420,type:'emote'},
+ {id:'emote_neon',name:'⚡ PULSO NEÓN',desc:'Emote evolutivo: baile eléctrico',cost:390,type:'emote'},
+ {id:'emote_frost',name:'❄️ BAILE ESCARCHA',desc:'Emote evolutivo: celebración de hielo',cost:410,type:'emote',sound:'ice'},
+ {id:'emote_thunder',name:'⚡ TRUENO ÉPICO',desc:'Emote con sonido eléctrico',cost:450,type:'emote',sound:'thunder'},
+ {id:'emote_legend',name:'👑 ENTRADA LEGENDARIA',desc:'Pose de campeón con fanfarria',cost:520,type:'emote',sound:'legend'}
+];
+const ownedGoods=new Set(),evoLevels={};let activeEmote=null,emoteUntil=0;
+// Diseños originales de estética battle royale; no usan recursos oficiales de Free Fire.
+function applyOutfit(color){body.material.color.setHex(color);armMat.color.setHex(color);legMat.color.setHex(color);vest.material.color.setHex(color);vest.material.metalness=.28;vest.material.roughness=.48;belt.material.color.setHex((color^0x555555)&0xffffff);}
+// Complementos visuales para siluetas de trajes originales: hombreras y placas metálicas.
+const armorTrim=mat(0xc6a65a,.42);for(const side of [-1,1]){const pad=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),armorTrim);pad.scale.set(1,.55,1.25);pad.position.set(side*.62,1.98,.08);player.add(pad);}const chestPlate=new THREE.Mesh(new THREE.BoxGeometry(.62,.46,.08),armorTrim);chestPlate.position.set(0,1.78,.39);player.add(chestPlate);
+function equipEvo(item){let wi=weapons.findIndex(w=>w.shopId===item.id);if(wi<0){weapons.push({name:item.name.replace(/^.. /,''),ammo:item.ammo,damage:item.damage,rate:item.rate,scale:1.18,shopId:item.id,color:item.color||0xffc34d});wi=weapons.length-1;}else{weapons[wi].damage=item.damage;weapons[wi].rate=item.rate;weapons[wi].ammo=item.ammo;}weaponIndex=wi;applyWeapon();const tint=item.color||0xffc34d;rifleBody.material.color.setHex(0x252b30);barrel.material.color.setHex(tint);magazine.material.color.setHex(tint);stock.material.color.setHex(0x30363b);evoSpines.forEach(o=>o.visible=false);buildEvoModel(item.id,tint);}
+function playEmote(id){if(!started){document.getElementById('hint').textContent='Inicia la partida para usar emotes.';return;}activeEmote=id;emoteUntil=performance.now()+3200;const em=shopGoods.find(x=>x.id===id);if(em&&em.sound){audioOn();if(em.sound==='ice'){tone(880,.24,'sine',.09,440);setTimeout(()=>tone(660,.28,'sine',.08,990),180);}else if(em.sound==='thunder'){noise(.22,.18,600);tone(110,.32,'sawtooth',.11,45);}else{tone(523,.18,'triangle',.08,784);setTimeout(()=>tone(659,.2,'triangle',.08,988),170);setTimeout(()=>tone(784,.35,'triangle',.09,1175),350);}}else sfx('outfit');document.getElementById('shop').style.display='none';document.getElementById('hint').textContent='¡Emote activado!';}
+function renderEmoteButtons(){const box=document.getElementById('emoteButtons');box.innerHTML='';const emotes=shopGoods.filter(x=>x.type==='emote'&&ownedGoods.has(x.id));if(!emotes.length){box.textContent='Compra emotes en la tienda para desbloquearlos.';return;}emotes.forEach(item=>{const b=document.createElement('button');b.textContent=item.name+' · USAR';b.addEventListener('click',()=>playEmote(item.id));box.appendChild(b);});}
+function renderShop(){shopItems.innerHTML='';shopGoods.forEach(item=>{const owned=ownedGoods.has(item.id),b=document.createElement('button');let action='';if(item.type==='evo'){const lv=evoLevels[item.id]||1;action=owned?`NIVEL ${lv}/${item.max} · ${lv<item.max?'MEJORAR '+(item.cost+lv*130)+' monedas':'MÁXIMO · EMOTE REGALO'}`:`COMPRAR · ${item.cost} monedas`;}else action=owned?(item.type==='emote'?'▶ USAR EMOTE':'✓ EQUIPAR'):`COMPRAR · ${item.cost} monedas`;
+ const c=item.color||item.value||(item.type==='emote'?0x8754a8:0x49645b),c2=item.type==='evo'?'#18222e':item.type==='outfit'?'#d2b36a':'#4b2761';
+ const lv=item.type==='evo'?(evoLevels[item.id]||1):0;
+ const icon=item.type==='evo'?'⚔️':item.type==='outfit'?'🛡️':'✨';
+ const bars=item.type==='evo'?`<small style="letter-spacing:3px;color:#ffe18a">${'▰'.repeat(lv)}${'▱'.repeat(5-lv)} NIVEL ${lv}/5</small>`:'';
+ b.className=owned?'owned':'';b.innerHTML=`<div class="skinPreview" style="--c1:#${c.toString(16).padStart(6,'0')};--c2:${c2};background-image:radial-gradient(circle at 70% 25%,#ffffff88,transparent 25%),linear-gradient(135deg,var(--c1),var(--c2));font-size:32px">${icon}</div><span class="skinName">${item.name}</span>${bars}<span class="skinDesc">${item.desc}</span><span class="skinAction">${action}</span>`;
+ b.addEventListener('click',()=>{
+ if(item.type==='evo'&&owned){let lv=evoLevels[item.id]||1;if(lv>=item.max){equipEvo(item);document.getElementById('hint').textContent='¡Arma evolutiva al máximo!';return;}const price=item.cost+lv*130;if(coins<price){document.getElementById('hint').textContent='No tienes suficientes monedas.';return;}coins-=price;evoLevels[item.id]=lv+1;item.damage=Math.round(item.damage*1.16);item.rate=Math.max(65,Math.round(item.rate*.94));item.ammo+=2;equipEvo(item);document.getElementById('hint').textContent='¡Arma evolucionada al nivel '+(lv+1)+'!';if(lv+1===item.max){const reward='reward_'+item.id;if(!ownedGoods.has(reward)){ownedGoods.add(reward);const rewardItem={id:reward,name:'🎁 EMOTE MAESTRÍA '+item.name,desc:'Regalo exclusivo por llevar esta evolutiva al máximo',cost:0,type:'emote',sound:'legend'};shopGoods.push(rewardItem);document.getElementById('hint').textContent='¡NIVEL MÁXIMO! Recibiste un emote exclusivo gratis.';}}}
+ else if(owned){if(item.type==='emote'){playEmote(item.id);}else if(item.type==='outfit'){applyOutfit(item.value);sfx('outfit');document.getElementById('hint').textContent='Traje equipado: '+item.name;}}
+ else{if(coins<item.cost){document.getElementById('hint').textContent='No tienes suficientes monedas.';return;}coins-=item.cost;ownedGoods.add(item.id);if(item.type==='outfit'){applyOutfit(item.value);sfx('outfit');document.getElementById('hint').textContent='¡Traje exclusivo comprado y equipado!';}else if(item.type==='evo'){evoLevels[item.id]=1;equipEvo(item);document.getElementById('hint').textContent='¡Arma evolutiva desbloqueada!';}else{document.getElementById('hint').textContent='¡Emote desbloqueado!';}}
+ hud();renderShop();renderEmoteButtons();});shopItems.appendChild(b);});renderEmoteButtons();}
+
+renderShop();
+document.getElementById('shopOpen').addEventListener('pointerdown',()=>{document.getElementById('shop').style.display='flex';hud();shopItems.scrollTop=0;});
+document.getElementById('shopClose').addEventListener('click',()=>document.getElementById('shop').style.display='none');
+// Menú de ajustes: calidad, volumen y distribución táctil guardada en este dispositivo.
+const settings=document.getElementById('settings');
+document.getElementById('settingsOpen').addEventListener('pointerdown',()=>{settings.style.display='flex';});
+document.getElementById('settingsClose').addEventListener('click',()=>settings.style.display='none');
+document.getElementById('graphicsQuality').addEventListener('change',e=>{const q=e.target.value;const ratio=q==='high'?Math.min(devicePixelRatio||1,1.7):q==='low'?Math.min(devicePixelRatio||1,.8):Math.min(devicePixelRatio||1,1.2);renderer.setPixelRatio(ratio);renderer.shadowMap.enabled=q!=='low';sun.castShadow=q==='high';renderer.setSize(innerWidth,innerHeight);document.getElementById('hint').textContent='Gráficos: '+e.target.selectedOptions[0].text;});
+document.getElementById('lookSensitivity').addEventListener('input',e=>{lookSensitivity2=Number(e.target.value)*.001;document.getElementById('hint').textContent='Sensibilidad: '+e.target.value;});
+document.getElementById('soundVolume').addEventListener('input',e=>{soundLevel=Number(e.target.value)/100;if(masterGain)masterGain.gain.setTargetAtTime(soundLevel,audioCtx.currentTime,.03);});
+document.getElementById('soundToggle').addEventListener('change',e=>{soundEnabled=e.target.checked;if(audioCtx){if(soundEnabled)audioCtx.resume();else audioCtx.suspend();}});
+let controlEdit=false;const movable=['joy','.btns','#emoteOpen'];
+function restoreControls(){try{const saved=JSON.parse(localStorage.getItem('gwl_controls')||'{}');movable.forEach(sel=>{const el=document.querySelector(sel),v=saved[sel];if(v&&Number.isFinite(v.left)&&Number.isFinite(v.top)){el.style.left=v.left+'px';el.style.top=v.top+'px';el.style.right='auto';el.style.bottom='auto';}});}catch(e){}}
+function saveControls(){const data={};movable.forEach(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();data[sel]={left:r.left,top:r.top};});try{localStorage.setItem('gwl_controls',JSON.stringify(data));}catch(e){}document.getElementById('controlTip').textContent='¡Distribución guardada en este dispositivo!';}
+restoreControls();
+document.getElementById('editControls').addEventListener('click',()=>{controlEdit=!controlEdit;document.body.classList.toggle('editingControls',controlEdit);document.getElementById('editControls').textContent=controlEdit?'TERMINAR MOVIMIENTO':'MOVER CONTROLES';document.getElementById('controlTip').textContent=controlEdit?'Arrastra cada control a la posición que quieras.':'Puedes mover y guardar tus controles.';});
+document.getElementById('saveControls').addEventListener('click',()=>{saveControls();controlEdit=false;document.body.classList.remove('editingControls');document.getElementById('editControls').textContent='MOVER CONTROLES';});
+movable.forEach(sel=>{const el=document.querySelector(sel);let drag=null;el.addEventListener('pointerdown',e=>{if(!controlEdit)return;e.preventDefault();const r=el.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};el.setPointerCapture(e.pointerId);});el.addEventListener('pointermove',e=>{if(!drag||!controlEdit)return;const left=Math.max(0,Math.min(innerWidth-el.offsetWidth,e.clientX-drag.x)),top=Math.max(0,Math.min(innerHeight-el.offsetHeight,e.clientY-drag.y));el.style.left=left+'px';el.style.top=top+'px';el.style.right='auto';el.style.bottom='auto';});['pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>drag=null));});
+
+document.getElementById('emoteOpen').addEventListener('pointerdown',()=>{renderEmoteButtons();const p=document.getElementById('emotePanel');p.style.display=p.style.display==='block'?'none':'block';});
+function shoot(){
+ if(!started||performance.now()-lastShot<weapons[weaponIndex].rate)return;
+ if(ammo<=0){sfx('empty');return;}
+ sfx('shot');
+ lastShot=performance.now();ammo--;
+ const facing=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));
+ let chosen=null,best=34;
+ for(const enemy of enemies){
+  if(enemy.userData.hp<=0)continue;
+  const offset=enemy.position.clone().sub(player.position);const distance=offset.length();offset.y=0;
+  if(distance<best&&distance>0&&offset.normalize().dot(facing)>.35){chosen=enemy;best=distance;}
+ }
+ if(chosen){
+  chosen.userData.hp-=weapons[weaponIndex].damage;
+  if(chosen.userData.mark)chosen.userData.mark.scale.x=Math.max(.05,chosen.userData.hp/100);
+  if(chosen.userData.hp<=0){chosen.visible=false;kills++;coins+=25;}
+ }
+ hud();
+}
+let yaw=0,camYaw=0,joy={x:0,y:0},running=false,vertical=0,onGround=true,started=false,lastX=null;
+player.position.set(0,0,0);
+function updateCamera(){const target=new THREE.Vector3(player.position.x,2.25,player.position.z);const dist=8.2;const pos=new THREE.Vector3(target.x+Math.sin(camYaw)*dist,target.y+3.1,target.z+Math.cos(camYaw)*dist);camera.position.lerp(pos,.18);camera.lookAt(target);}
+function clampPlayer(){player.position.x=THREE.MathUtils.clamp(player.position.x,-490,490);player.position.z=THREE.MathUtils.clamp(player.position.z,-490,490);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){
+ if(planeActive){dropTimer+=dt;plane.position.z+=dt*17;player.position.set(0,38,-28+dropTimer*17);if(dropTimer>3.2){planeActive=false;plane.visible=false;player.position.set(0,35,26);vertical=-1.8;parachuteGroup=new THREE.Group();const canopy=new THREE.Mesh(new THREE.SphereGeometry(4.2,12,8,0,Math.PI*2,0,Math.PI/2),mat(0xe5b52e));canopy.scale.y=.5;canopy.position.y=6;parachuteGroup.add(canopy);for(const dx of [-2.2,-1.1,0,1.1,2.2]){const cord=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,5,4),mat(0xe8e1ce));cord.position.set(dx*.45,3.1,0);parachuteGroup.add(cord);}scene.add(parachuteGroup);parachuteActive=true;document.getElementById('hint').textContent='¡Saltaste del avión! Desciende con el paracaídas.';}}
+ const inputLen=Math.hypot(joy.x,joy.y);
+ for(const cloud of clouds){cloud.position.x+=dt*.7;if(cloud.position.x>155)cloud.position.x=-155;}
+ const moving=inputLen>.08&&!driving;for(const limb of limbs){const swing=moving?Math.sin(performance.now()*.012)*.48:0;limb.mesh.rotation.x=limb.kind==='arm'?-swing*limb.side:swing*limb.side;}
+ if(driving){if(inputLen>.08){for(const wheel of carWheels)wheel.rotation.x+=dt*7;}if(inputLen>.08){const driveSpeed=running?22:15;const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw));const right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));const dir=forward.multiplyScalar(-joy.y).add(right.multiplyScalar(joy.x)).normalize();car.position.addScaledVector(dir,driveSpeed*dt);for(const wheel of carWheels)wheel.rotation.x+=driveSpeed*dt*1.8;car.rotation.y=Math.atan2(dir.x,dir.z);player.position.copy(car.position);clampPlayer();car.position.copy(player.position);}}else if(inputLen>.08){const speed=running?12:6.5;const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw));const right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));const dir=forward.multiplyScalar(-joy.y).add(right.multiplyScalar(joy.x)).normalize();player.position.addScaledVector(dir,speed*dt);yaw=Math.atan2(dir.x,dir.z);player.rotation.y=yaw;}
+ if(!planeActive){player.position.y+=vertical*dt;if(parachuteActive)vertical=Math.max(-3.2,vertical-2.0*dt);else vertical-=18*dt;}if(player.position.y<=0){player.position.y=0;vertical=0;onGround=true;}clampPlayer();if(parachuteActive&&parachuteGroup){parachuteGroup.position.copy(player.position);if(onGround){parachuteActive=false;scene.remove(parachuteGroup);document.getElementById('hint').textContent='¡Aterrizaste! Explora el mundo.';}}
+ // Los rivales avanzan hacia el jugador cuando comienza la partida.
+ for(const enemy of enemies){
+  if(enemy.userData.hp<=0)continue;
+  const delta=player.position.clone().sub(enemy.position);delta.y=0;
+  const distance=delta.length();
+  if(distance>2.2){
+   delta.normalize();
+   const enemySpeed=distance>12?1.45:1.05;
+   enemy.position.addScaledVector(delta,enemySpeed*dt);
+   const desired=Math.atan2(delta.x,delta.z);
+   let turn=desired-enemy.rotation.y;
+   turn=Math.atan2(Math.sin(turn),Math.cos(turn));
+   enemy.rotation.y+=turn*Math.min(1,4*dt);
+  } else if(health>0){health=Math.max(0,health-0.035);hud();}
+ }
+ if(activeEmote){const t=performance.now();if(t<emoteUntil){const wave=Math.sin(t*.012),pulse=Math.abs(Math.sin(t*.009));body.position.y=1.55+pulse*.18;if(activeEmote==='emote_salute'){limbs[0].mesh.rotation.z=-1.2;limbs[0].mesh.rotation.x=-1.1;}else if(activeEmote==='emote_heart'){limbs[0].mesh.rotation.z=-.9;limbs[2].mesh.rotation.z=.9;limbs[0].mesh.rotation.x=-.5;limbs[2].mesh.rotation.x=-.5;}else{limbs.forEach((l,i)=>{l.mesh.rotation.x=wave*(activeEmote==='emote_robot'?.85:1.25)*(i%2?1:-1);l.mesh.rotation.z=wave*.25;});player.rotation.y+=Math.sin(t*.006)*dt*.7;}}else{activeEmote=null;body.position.y=1.55;limbs.forEach(l=>{l.mesh.rotation.x=0;l.mesh.rotation.z=0;});}}
+ if(document.getElementById('left').dataset.down==='1')camYaw+=dt*1.4;if(document.getElementById('right').dataset.down==='1')camYaw-=dt*1.4;
+ updateCamera();
+}else{camera.position.set(0,9,17);camera.lookAt(0,1,0);}
+renderer.render(scene,camera);}
+const clock=new THREE.Clock();updateCamera();animate();
+function setJoy(e){const r=document.getElementById('joy').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=42;if(l>m){dx=dx/l*m;dy=dy/l*m;}joy.x=dx/m;joy.y=dy/m;document.getElementById('stick').style.transform=`translate(${dx}px,${dy}px)`;}
+const joyEl=document.getElementById('joy');joyEl.addEventListener('pointerdown',e=>{joyEl.setPointerCapture(e.pointerId);setJoy(e);});joyEl.addEventListener('pointermove',e=>{if(e.buttons)setJoy(e);});['pointerup','pointercancel'].forEach(ev=>joyEl.addEventListener(ev,()=>{joy={x:0,y:0};document.getElementById('stick').style.transform='translate(0,0)';}));
+document.getElementById('run').addEventListener('pointerdown',()=>running=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>document.getElementById('run').addEventListener(ev,()=>running=false));
+document.getElementById('jump').addEventListener('pointerdown',()=>{if(onGround){sfx('jump');vertical=7.5;onGround=false;}});
+document.getElementById('fire').addEventListener('pointerdown',shoot);
+document.getElementById('reload').addEventListener('pointerdown',()=>{if(started){sfx('reload');ammo=weapons[weaponIndex].ammo;hud();document.getElementById('hint').textContent='Munición recargada';}});
+['left','right'].forEach(id=>{const b=document.getElementById(id);b.addEventListener('pointerdown',()=>b.dataset.down='1');['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>b.dataset.down='0'));});
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.3){lastX=e.clientX;}});renderer.domElement.addEventListener('pointermove',e=>{if(lastX!==null){camYaw-=(e.clientX-lastX)*lookSensitivity;lastX=e.clientX;}});['pointerup','pointercancel'].forEach(ev=>renderer.domElement.addEventListener(ev,()=>lastX=null));
+let parachuteGroup=null,parachuteActive=false;
+document.getElementById('go').addEventListener('click',()=>{
+ started=true;audioOn();hud();applyWeapon();
+ player.position.set(0,38,-28);player.rotation.y=Math.PI;vertical=0;onGround=false;
+ plane.position.set(0,38,-28);plane.visible=true;planeActive=true;dropTimer=0;parachuteActive=false;
+ if(parachuteGroup){scene.remove(parachuteGroup);parachuteGroup=null;}
+ document.getElementById('start').style.display='none';
+ document.getElementById('hint').textContent='¡A bordo del avión! Prepárate para saltar.';
+});
+
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+</script>
+
+<script>
+(()=>{
+ const rank=document.getElementById('rankInfo');
+ if(rank) rank.addEventListener('click',()=>alert('RANGOS DE GRAND WORLD LIFE\nBronce → Plata → Oro → Platino → Diamante → Heroico → Gran Maestro\nLos puntos y ascensos se activarán cuando exista el servidor de partidas.'));
+ const room=document.getElementById('createRoom');
+ if(room) room.addEventListener('click',()=>alert('CREAR SALA\nLa pantalla de salas está prevista, pero crear e invitar jugadores necesita un servidor en línea. Todavía no hay partidas multijugador reales.'));
+ const go=document.getElementById('go');
+ if(go) go.addEventListener('click',()=>{const mode=document.getElementById('gameMode');if(mode)document.getElementById('hint').textContent='Modo elegido: '+mode.value+' · prototipo sin conexión multijugador';});
+})();
+</script>
+</body>
+</html>
