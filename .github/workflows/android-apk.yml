@@ -1,31 +1,37 @@
 name: Build GRAND WORLD LIFE APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Descargar proyecto
         uses: actions/checkout@v4
+
       - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+
       - name: Instalar Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Aceptar licencias del SDK
-        run: yes | sdkmanager --licenses || true
+
       - name: Compilar APK de prueba
         run: gradle --no-daemon --stacktrace assembleDebug
+
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
